@@ -18,11 +18,13 @@ $STD apt-get install -y \
 msg_ok "Installed Dependencies"
 
 msg_info "Installing Roon Server"
-mkdir -p /opt/RoonServer /var/roon
-curl -fsSL "https://roonlabs.com" -o /tmp/RoonServer_linuxx64.tar.bz2
+mkdir -p /var/roon
+curl -fsSL "https://download.roonlabs.net/builds/RoonServer_linuxx64.tar.bz2" -o /tmp/RoonServer_linuxx64.tar.bz2
 tar -xjf /tmp/RoonServer_linuxx64.tar.bz2 -C /opt
 rm -f /tmp/RoonServer_linuxx64.tar.bz2
+/opt/RoonServer/check.sh
 msg_ok "Installed Roon Server"
+
 
 msg_info "Creating Systemd Service"
 cat <<EOF >/etc/systemd/system/roonserver.service
