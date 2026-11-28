@@ -19,7 +19,7 @@ msg_ok "Installed Dependencies"
 
 msg_info "Installing Roon Server"
 mkdir -p /opt/RoonServer /var/roon
-curl -fsSL "https://roonlabs.net" -o /tmp/RoonServer_linuxx64.tar.bz2
+curl -fsSL "https://roonlabs.com" -o /tmp/RoonServer_linuxx64.tar.bz2
 tar -xjf /tmp/RoonServer_linuxx64.tar.bz2 -C /opt
 rm -f /tmp/RoonServer_linuxx64.tar.bz2
 msg_ok "Installed Roon Server"
