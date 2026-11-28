@@ -43,13 +43,13 @@ Instead, mount your NAS share on the Proxmox VE host and bind-mount it into the 
    - Enter an **ID** (such as `nas-music`), your NAS **Server** IP, **Username**, **Password**, and select your **Share**. Proxmox will automatically mount it at `/mnt/pve/nas-music`.
 
 2. **Bind-mount the folder into your Roon container:**
-   Run this command in the **Proxmox VE host shell** (replacing `<CTID>` with your container ID, e.g., `104`):
+   Run this command in the **Proxmox VE host shell**, replacing `<CTID>` with your Roon container's ID:
 
    ```bash
    pct set <CTID> -mp0 /mnt/pve/nas-music,mp=/mnt/music
    ```
 
-   *(Optional: Append `,ro=1` if you want to give Roon read-only access to your music files.)*
+   *(Optional: Append `,ro=1` to give Roon read-only access to your music files.)*
 
 3. **Add the local folder in Roon:**
    - Open **Roon Remote** > **Settings** > **Storage** > **Add Folder**.
@@ -57,11 +57,13 @@ Instead, mount your NAS share on the Proxmox VE host and bind-mount it into the 
 
 ## Managing the Service and Logs
 
-Check the status of the Roon Server systemd service:
+Check that the Roon Server systemd service is active and running:
 
 ```bash
 systemctl status roonserver
 ```
+
+*(Note: Because a headless LXC container has no local sound card attached, `RAATServer` may log benign `ALSA lib ... cannot find card '0'` messages on startup before reporting `Running`.)*
 
 Follow the Roon Server logs in real time:
 
