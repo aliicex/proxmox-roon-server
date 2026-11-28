@@ -1,28 +1,72 @@
 # Roon Server for Proxmox VE
 
-Automated LXC container deployment for **Roon Server** on Proxmox VE, powered by the [community-scripts](https://community-scripts.org) framework.
+This project provides a community script for Proxmox VE. It deploys a lightweight Debian 13 LXC container running **Roon Server** with `ffmpeg`, `libasound2t64`, and `libicu-dev` pre-installed so local and streaming playback work out of the box.
 
 ## Features
-- **Lightweight Debian 13 LXC:** Runs natively without heavy VM overhead or manual USB/BIOS workarounds.
-- **Pre-installed Codecs:** Includes `ffmpeg` out of the box for AAC, ALAC, and MP3 playback.
-- **NAS Share Ready:** Includes `cifs-utils` for mounting SMB network music shares.
-- **Self-Updating:** Roon Server updates automatically via your Roon Remote app, and running `update` inside the container updates Debian and system codecs.
 
-## Installation
-Run the following command in your **Proxmox VE Shell**:
+- **Ready out of the box:** Downloads the official Linux x64 Roon Server package, verifies system dependencies via Roon's `check.sh`, and installs `ffmpeg` so MP3, AAC, FLAC, ALAC, and DSD codecs work immediately.
+- **Persistent library data:** Stores your Roon database and settings in `/var/roon` (separate from `/opt/RoonServer` application binaries).
+- **Automatic updates:** Roon Server updates itself automatically through the Roon Remote app, and running `update` inside the container updates the Debian OS packages cleanly.
+
+## Install on Proxmox
+
+Run this command in the **Proxmox VE host shell**:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/aliicex/proxmox-roon-server/main/ct/roon-server.sh)"
+bash -c "\$(curl -fsSL https://githubusercontent.com)"
 ```
 
-## Default Specifications
-- **OS:** Debian 13 (Unprivileged LXC)
-- **CPU:** 2 vCPU
-- **RAM:** 2048 MB (increase to 4096+ MB for large libraries over 50,000 tracks)
-- **Disk:** 8 GB
-- **Data Directory:** `/var/roon`
+### Default Container Resources
 
-## Post-Install Setup
-1. Open the **Roon Remote** app on your computer, phone, or tablet connected to the same local network.
-2. Select your new Roon Server Core and sign in with your Roon account.
-3. *(Optional)* To mount a NAS music folder inside an unprivileged container, attach a bind mount (`mp0`) from your Proxmox host to `/mnt/music` inside the LXC.
+- **OS:** Debian 13 (Trixie)
+- **CPU:** 2 vCPU
+- **RAM:** 2048 MB
+- **Disk:** 8 GB
+- **Type:** Unprivileged LXC
+
+## Connect with Roon Remote
+
+Roon Server on Linux does not include a browser web interface.
+
+1. Open the **Roon** (or **Roon Remote**) app on a computer, phone, or tablet on the same local network/VLAN as the container.
+2. Select **`roonserver`** from the server discovery list and sign in with your Roon account.
+3. If you are migrating from an existing Roon Server, click **Unauthorize** next to your old server when prompted to transfer your license, and optionally click **Restore a Backup** on the welcome screen.
+
+## Adding a NAS / SMB Music Library
+
+Because this container is **unprivileged** by default, the Linux kernel prevents Roon's built-in **Add Network Share** option from mounting SMB/CIFS shares directly inside the container (which results in an `"Unexpected Error"`).
+
+Instead, mount your NAS share on the Proxmox VE host and bind-mount it into the container:
+
+1. **Mount the SMB share on your Proxmox host:**
+   - Open the **Proxmox Web UI** and go to **Datacenter** > **Storage** > **Add** > **SMB/CIFS**.
+   - Enter an **ID** (such as `nas-music`), your NAS **Server** IP, **Username**, **Password**, and select your **Share**. Proxmox will automatically mount it at `/mnt/pve/nas-music`.
+
+2. **Bind-mount the folder into your Roon container:**
+   Run this command in the **Proxmox VE host shell** (replacing `<CTID>` with your container ID, e.g., `104`):
+
+   ```bash
+   pct set <CTID> -mp0 /mnt/pve/nas-music,mp=/mnt/music
+   ```
+
+   *(Optional: Append `,ro=1` if you want to give Roon read-only access to your music files.)*
+
+3. **Add the local folder in Roon:**
+   - Open **Roon Remote** > **Settings** > **Storage** > **Add Folder**.
+   - Browse to **`/mnt/music`** and click **Select This Folder**.
+
+## Managing the Service and Logs
+
+Check the status of the Roon Server systemd service:
+
+```bash
+systemctl status roonserver
+```
+
+Follow the Roon Server logs in real time:
+
+```bash
+journalctl -u roonserver -f
+```
+
+Press **Ctrl+C** to stop following the logs.

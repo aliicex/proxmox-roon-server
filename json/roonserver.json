@@ -1,6 +1,6 @@
 {
   "name": "Roon Server",
-  "slug": "roon-server",
+  "slug": "roonserver",
   "categories": [
     13
   ],
@@ -16,7 +16,7 @@
   "install_methods": [
     {
       "type": "default",
-      "script": "ct/roon-server.sh",
+      "script": "ct/roonserver.sh",
       "config_path": "/var/roon",
       "resources": {
         "cpu": 2,
@@ -37,7 +37,7 @@
       "type": "info"
     },
     {
-      "text": "FFmpeg codecs and cifs-utils (for SMB/NAS music shares) are pre-installed automatically.",
+      "text": "Because unprivileged LXCs cannot mount SMB/CIFS shares directly, mount your NAS share on the Proxmox host and bind-mount it into the container (e.g. pct set <CTID> -mp0 /mnt/pve/nas-music,mp=/mnt/music).",
       "type": "info"
     },
     {
