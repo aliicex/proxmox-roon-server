@@ -1,0 +1,48 @@
+{
+  "name": "Roon Server",
+  "slug": "roon-server",
+  "categories": [
+    13
+  ],
+  "date_created": "2026-11-28",
+  "type": "ct",
+  "updateable": true,
+  "privileged": false,
+  "interface_port": null,
+  "documentation": "https://roonlabs.com",
+  "website": "https://roon.app",
+  "logo": "https://jsdelivr.net",
+  "description": "Roon Server is the core media server engine for Roon, managing your local music library, streaming services (TIDAL, Qobuz), metadata, and multi-room audio playback across Roon-ready endpoints.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "ct/roon-server.sh",
+      "config_path": "/var/roon",
+      "resources": {
+        "cpu": 2,
+        "ram": 2048,
+        "hdd": 8,
+        "os": "Debian",
+        "version": "13"
+      }
+    }
+  ],
+  "default_credentials": {
+    "username": null,
+    "password": null
+  },
+  "notes": [
+    {
+      "text": "Roon Server does not have a web interface; open the Roon Remote desktop or mobile app on the same network to claim and configure your server.",
+      "type": "info"
+    },
+    {
+      "text": "FFmpeg codecs and cifs-utils (for SMB/NAS music shares) are pre-installed automatically.",
+      "type": "info"
+    },
+    {
+      "text": "Roon Server updates itself automatically through the Roon Remote app.",
+      "type": "info"
+    }
+  ]
+}
