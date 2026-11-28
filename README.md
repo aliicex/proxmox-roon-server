@@ -42,18 +42,28 @@ Instead, mount your NAS share on the Proxmox VE host and bind-mount it into the 
    - Open the **Proxmox Web UI** and go to **Datacenter** > **Storage** > **Add** > **SMB/CIFS**.
    - Enter an **ID** (such as `nas-music`), your NAS **Server** IP, **Username**, **Password**, and select your **Share**. Proxmox will automatically mount it at `/mnt/pve/nas-music`.
 
-2. **Bind-mount the folder into your Roon container:**
-   Run this command in the **Proxmox VE host shell**, replacing `<CTID>` with your Roon container's ID:
+2. **Bind-mount the folder and reboot the container:**
+   Run these commands in the **Proxmox VE host shell**, replacing `<CTID>` with your Roon container's ID:
 
    ```bash
    pct set <CTID> -mp0 /mnt/pve/nas-music,mp=/mnt/music
+   pct reboot <CTID>
    ```
 
-   *(Optional: Append `,ro=1` to give Roon read-only access to your music files.)*
+   *(Optional: Append `,ro=1` to the `pct set` command to give Roon read-only access to your music files.)*
 
-3. **Add the local folder in Roon:**
-   - Open **Roon Remote** > **Settings** > **Storage** > **Add Folder**.
-   - Browse to **`/mnt/music`** and click **Select This Folder**.
+3. **Verify the mount inside the container:**
+   Open the `roonserver` container shell and check that your music folders appear:
+
+   ```bash
+   ls -la /mnt/music
+   ```
+
+4. **Add the local folder in Roon Remote:**
+   - Open **Roon Remote** and go to **Settings** (gear icon) > **Storage**.
+   - Click **Add Folder** (do not use *Add Network Share*).
+   - In the left-hand folder tree under **Folders**, expand **`/`** (or **`roonserver`**), click **`mnt`**, and select **`music`**.
+   - Confirm your music subfolders appear on the right, then click **Select This Folder** (and **Save** if prompted).
 
 ## Managing the Service and Logs
 
